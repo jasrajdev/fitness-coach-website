@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { ConsultationModalProvider } from "@/components/ui/ConsultationModalProvider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -27,6 +28,8 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+        <ConsultationModalProvider>{children}</ConsultationModalProvider>
+      
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
