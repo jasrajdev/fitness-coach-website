@@ -1,0 +1,134 @@
+{
+  "name": "Zelyro - ASCEND lead intake - DRAFT ONLY",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "google-sheets:filterRows",
+      "version": 2,
+      "parameters": {},
+      "mapper": {
+        "from": "drive",
+        "sheetId": "Leads",
+        "includesHeaders": true,
+        "tableFirstRow": "A1:Z1",
+        "filter": [
+          [
+            {
+              "a": "B",
+              "o": "text:equal",
+              "b": "{{lower(trim(1.email))}}"
+            }
+          ]
+        ],
+        "limit": "1"
+      },
+      "filter": {
+        "name": "Valid name and email",
+        "conditions": [
+          [
+            {
+              "a": "{{trim(1.name)}}",
+              "o": "text:pattern",
+              "b": "^[A-Za-z][A-Za-z '-]{0,49}$"
+            },
+            {
+              "a": "{{lower(trim(1.email))}}",
+              "o": "text:pattern",
+              "b": "^[a-z0-9][a-z0-9._+-]*@[a-z0-9-]+(\\.[a-z0-9-]+)*\\.[a-z]{2,}$"
+            },
+            {
+              "a": "{{lower(trim(1.email))}}",
+              "o": "text:notcontain",
+              "b": ".."
+            }
+          ]
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "google-sheets:addRow",
+      "version": 2,
+      "parameters": {},
+      "mapper": {
+        "mode": "select",
+        "sheetId": "Leads",
+        "includesHeaders": true,
+        "valueInputOption": "RAW",
+        "values": {
+          "0": "{{trim(1.name)}}",
+          "1": "{{lower(trim(1.email))}}",
+          "2": "Pending"
+        }
+      },
+      "filter": {
+        "name": "Only when no row matched",
+        "conditions": [
+          [
+            {
+              "a": "{{2.__IMTLENGTH__}}",
+              "o": "number:equal",
+              "b": "0"
+            }
+          ]
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "google-email:createADraft",
+      "version": 4,
+      "parameters": {},
+      "mapper": {
+        "to": [
+          "coach@example.org"
+        ],
+        "subject": "Consultation request",
+        "bodyType": "rawHtml",
+        "content": "New coaching request from {{trim(1.name)}} ({{lower(trim(1.email))}}). Check Leads."
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "version": 1,
+    "scenario": {
+      "sequential": true
+    },
+    "designer": {
+      "orphans": []
+    }
+  }
+}
