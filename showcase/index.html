@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><title>ASCEND • Zelyro Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:24px;background:#111516;color:#f7faf7;font:16px/1.48 system-ui;--a:#c7ff3d}body.lead{--a:#8ce3fc}header,nav,.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #364043;padding-bottom:18px}header b{letter-spacing:4px}small,label,p{color:#bac5c6}nav{margin-top:24px}a,button,input{background:#242c2e;color:white;border:1px solid #445052;border-radius:12px;padding:11px 15px;text-decoration:none;font:inherit;min-width:0;max-width:100%}a,button{cursor:pointer}a:hover,button:hover,input:focus{border-color:var(--a)}.active,button[type=submit]{background:var(--a);color:#111;font-weight:700}h1{font-size:clamp(36px,5vw,64px);letter-spacing:-.055em;line-height:1.03;margin:34px 0 12px}section{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin:24px 0}article{border-radius:22px;background:#1c2325;padding:24px;min-width:0}h2{font-size:13px;text-transform:uppercase;letter-spacing:2px;color:var(--a);margin:0 0 18px}label,input{display:block;width:100%;margin-bottom:10px}input{margin-top:5px}output{display:block;border-left:3px solid var(--a);padding:8px 12px;margin:18px 0;overflow-wrap:anywhere}strong{font-size:36px;color:var(--a)}li{padding:12px 0;border-top:1px solid #364043;overflow-wrap:anywhere}ul{list-style:none;padding:0}.bar button{font-size:14px;padding:8px 12px}footer{border-top:1px solid #364043;padding-top:20px}#contact{margin-top:18px}button#reset{margin-left:auto} @media(max-width:720px){section{grid-template-columns:1fr}body{padding:14px}article{padding:18px}nav{font-size:14px}a,button{padding:9px}button#reset{margin:0}}
+</style>
+<header><b>◢ ASCEND</b><small>Fictional coaching business · Zelyro Studio</small></header>
+<nav><a href="#faq" id="tab1">FAQ chatbot</a><a href="#leads" id="tab2">Lead automation</a><button id="reset">Reset</button></nav>
+<main><h1 id="heading"></h1><p id="intro"></p><section><article><h2 id="left"></h2>
+<div id="chat"><form id="ask"><label>Ask the coach’s assistant<input id="question" maxlength="80" value="Is coaching online?" required autocomplete="off"></label><div class="bar"><button type="submit">Ask</button><button type="button">Plans</button><button type="button">Programs</button><button type="button">Sunday calls?</button></div></form></div>
+<output id="reply" aria-live="polite"></output>
+<form id="contact"><label>Sample client<select id="who" style="display:block;padding:12px;font:inherit;border-radius:10px;margin-top:8px"><option>Mia</option><option>Jan</option></select></label><label>Sample email<input id="email" readonly></label><div class="bar"><button type="submit" id="action"></button><button type="button" id="bad">Invalid email</button><button type="button" id="caps">Uppercase repeat</button></div></form>
+<p id="status" role="status"></p></article>
+<article><h2 id="right"></h2><div id="count"></div><ul id="items"></ul><small>Interactive simulation · Only sample details are used. No messages are sent. Reset clears the page.</small></article></section>
+<footer><b>What would change for your business?</b><p id="custom"></p></footer></main>
+<script>
+function answer(s){
+const q=s.toLowerCase().trim().replace(/[?!.]+$/,'')
+if(/^(what are the plans|plans|pricing|how much|what does it cost)$/.test(q))return 'Private is 1:1 coaching. Concierge adds expanded access. Ask the coach for current rates.'
+if(/^(online|is coaching online|do you coach online)$/.test(q))return 'Yes. Coaching is online, with a weekly check-in.'
+if(/^(programs|what do you offer|what is included)$/.test(q))return 'Strength training, recovery guidance and weekly check-ins.'
+return null
+}
+function submit(rows,name,email){
+name=name.trim();email=email.trim().toLowerCase()
+if(!/^[A-Za-z][A-Za-z '-]{0,49}$/.test(name)||!/^[a-z0-9][a-z0-9._+-]*@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(email)||email.includes('..'))return 'Invalid'
+if(rows.some(r=>r.email===email))return 'Duplicate'
+rows.push({name,email});return 'Saved'
+}
+if(typeof module!=='undefined')module.exports={answer,submit}
+const $=id=>document.getElementById(id),txt=(id,t)=>$(id).textContent=t
+let lead,rows,question
+function render(){
+$('items').replaceChildren()
+$('count').replaceChildren()
+let num=document.createElement('strong');num.textContent=rows.length
+$('count').append(num,lead?' saved · '+rows.length+' staff draft'+(rows.length===1?'':'s'):' callback request'+(rows.length===1?'':'s'))
+for(let r of rows){let li=document.createElement('li');li.textContent=lead?r.name+' · '+r.email+' · Pending':r.name+' asked “'+r.q+'”';let p=document.createElement('p');p.textContent=lead?'Draft for staff — New inquiry from '+r.name+'. Check the Leads sheet.':'Coach follow-up requested for '+r.email;li.append(p);$('items').append(li)}
+}
+function sample(){let email=$('who').value.toLowerCase()+'@example.org';$('email').value=email;return email}
+function respond(){question=$('question').value.trim();let a=answer(question);txt('reply',a||'I can’t confirm that. Request a coach callback below and see what the coach receives.');$('contact').hidden=!!a;txt('status','')}
+function init(){
+lead=location.hash==='#leads';rows=[];question='';document.body.classList.toggle('lead',lead);$('tab1').className=lead?'':'active';$('tab2').className=lead?'active':''
+txt('heading',lead?'Submit the same lead twice.':'Ask about a Sunday call.')
+txt('intro',lead?'Submit Mia once, then try the uppercase repeat. Watch the row and draft counts.':'Ask the first question, then choose “Sunday calls?” to see how a person takes over.')
+txt('left',lead?'01 / Consultation form':'01 / Visitor view');txt('right',lead?'02 / Sheet & staff inbox':'02 / Coach inbox')
+$('chat').hidden=lead;$('contact').hidden=!lead;$('bad').hidden=$('caps').hidden=!lead;$('who').selectedIndex=0;sample()
+$('question').value='Is coaching online?';txt('status','');txt('reply',lead?'The first inquiry saves a row. Repeats and incomplete emails are skipped.':'Try the suggested questions or type your own. Use fictional details only.')
+txt('action',lead?'Submit lead':'Request callback');txt('custom',lead?'I adapt the fields, duplicate rules and email wording to your form and staff. I tested this flow separately in Make with Google Sheets and Gmail drafts.':'I match your branding, approved FAQ wording and follow-up form. The assistant uses predefined answers. Your team replies to requests later.');render()}
+$('ask').onsubmit=e=>{e.preventDefault();respond()}
+for(let b of document.querySelectorAll('#ask button[type=button]'))b.onclick=()=>{$('question').value=b.textContent;respond()}
+$('who').onchange=sample;$('contact').onsubmit=e=>{e.preventDefault();let s=submit(rows,$('who').value,$('email').value);if(s==='Saved')rows.at(-1).q=question;txt('status',s==='Invalid'?'Invalid email. Nothing added.':s==='Duplicate'?'Already received. No second alert.':lead?'One new row and one staff draft.':'Callback added to the mock coach inbox.');render();sample()}
+$('bad').onclick=()=>{$('email').value='mia@';$('contact').requestSubmit()};$('caps').onclick=()=>{$('email').value=sample().toUpperCase();$('contact').requestSubmit()}
+$('reset').onclick=init;window.onhashchange=init;init()
+</script></html>
